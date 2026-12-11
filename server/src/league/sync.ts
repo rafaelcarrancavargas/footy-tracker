@@ -13,7 +13,7 @@ export interface Report {
 }
 
 interface TeamRow {
-  id: number; name: string; leagueapps_id: number | null
+  id: number; name: string; leagueapps_id: number | null; color_hex: string
   official_played: number | null; official_won: number | null; official_drawn: number | null
   official_lost: number | null; official_goals_for: number | null; official_goals_against: number | null
 }
@@ -21,6 +21,21 @@ interface TeamRow {
 interface MatchRow {
   id: number; played_at: Date; matchday: number; status: string
   home_team_id: number | null; away_team_id: number | null; leagueapps_id: number | null
+}
+
+const KITS = [
+  'E53935', '1E88E5', '43A047', '8E24AA', 'FB8C00', '00897B', 'D81B60', '3949AB',
+  '6D4C41', '212121', '00ACC1', '7CB342', 'F4511E', '5E35B1', 'C0CA33', '546E7A',
+]
+
+/// Picked from the club's name so a club keeps its color, skipping colors the season already uses.
+export function kitFor(name: string, taken: Iterable<string>): string {
+  const used = new Set([...taken].map((hex) => hex.toUpperCase()))
+  const free = KITS.filter((hex) => !used.has(hex))
+  const pool = free.length > 0 ? free : KITS
+  let hash = 0
+  for (const character of key(name)) hash = (hash * 31 + character.charCodeAt(0)) >>> 0
+  return pool[hash % pool.length]
 }
 
 export function summary(report: Report): string {
@@ -75,7 +90,7 @@ export async function syncSeason(pool: Pool, seasonId: number): Promise<Report> 
 
 async function teamsOf(pool: Pool, seasonId: number): Promise<TeamRow[]> {
   const { rows } = await pool.query(
-    `select id, name, leagueapps_id, official_played, official_won, official_drawn,
+    `select id, name, leagueapps_id, color_hex, official_played, official_won, official_drawn,
             official_lost, official_goals_for, official_goals_against
        from teams where season_id = $1`, [seasonId],
   )
@@ -104,11 +119,17 @@ async function mergeClubs(pool: Pool, seasonId: number, schedule: Fixture[], rep
     }
 
     const next = (await pool.query('select coalesce(max(id), 0) + 1 as id from teams')).rows[0].id
+    const color = kitFor(club.name, clubs.map((t) => t.color_hex))
     await pool.query(
       `insert into teams (id, season_id, name, short_name, color_hex, leagueapps_id)
-       values ($1, $2, $3, $4, '1E88E5', $5)`,
-      [next, seasonId, club.name, club.name.slice(0, 3).toUpperCase(), club.id === 0 ? null : club.id],
+       values ($1, $2, $3, $4, $5, $6)`,
+      [next, seasonId, club.name, club.name.slice(0, 3).toUpperCase(), color, club.id === 0 ? null : club.id],
     )
+    clubs.push({
+      id: next, name: club.name, leagueapps_id: club.id === 0 ? null : club.id, color_hex: color,
+      official_played: null, official_won: null, official_drawn: null, official_lost: null,
+      official_goals_for: null, official_goals_against: null,
+    })
     report.addedClubs += 1
   }
 
