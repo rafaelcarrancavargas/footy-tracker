@@ -1,0 +1,77 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --canvas: #FFFFFF;
+  --block: #F1EFF4;
+  --ink: #0D0D12;
+  --on-ink: #FFFFFF;
+  --subtle: #6B6676;
+  --accent: #F7B7C7;
+  --on-accent: #0D0D12;
+  --on-accent-quiet: rgba(13,13,18,0.65);
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --canvas: #0B0B10;
+    --block: #1A1A23;
+    --ink: #F4F2F7;
+    --on-ink: #0B0B10;
+    --subtle: #9B95A8;
+    color-scheme: dark;
+  }
+}
+
+html, body, #root { height: 100%; }
+
+/* Scrolling stays, the bar goes: the app should read as a phone app, not a page. */
+* { scrollbar-width: none; -ms-overflow-style: none; }
+*::-webkit-scrollbar { width: 0; height: 0; display: none; }
+
+body {
+  margin: 0;
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior-y: none;
+}
+
+button {
+  font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer;
+  transition: background-color 160ms ease-out, color 160ms ease-out, box-shadow 160ms ease-out;
+}
+
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes lift { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
+
+.rise { animation: rise 240ms ease-out backwards; }
+.fade { animation: fade 180ms ease-out both; }
+.lift { animation: lift 280ms cubic-bezier(0.2, 0.7, 0.3, 1) backwards; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rise, .fade, .lift { animation: none; }
+  button { transition: none; }
+}
+
+/* Compressed black is the voice of the app; Archivo's width axis stands in for SF Compressed. */
+.display {
+  font-family: Archivo, system-ui, sans-serif;
+  font-weight: 900;
+  font-stretch: 62%;
+  letter-spacing: 0.005em;
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+
+.numerals { font-variant-numeric: tabular-nums; }
+
+.label {
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+}

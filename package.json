@@ -1,0 +1,11 @@
+{
+  "name": "footy-tracker",
+  "private": true,
+  "scripts": {
+    "build": "npm --prefix web install && npm --prefix web run build && npm --prefix server install && npm --prefix server run build",
+    "start": "node server/dist/index.js",
+    "migrate": "psql \"$DATABASE_URL\" -f server/schema.sql && psql \"$DATABASE_URL\" -f server/migrations/001_captains.sql",
+    "test": "npm --prefix server test && npm --prefix web test",
+    "typecheck": "npm --prefix server run typecheck && npm --prefix web run typecheck"
+  }
+}
